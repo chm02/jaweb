@@ -1,0 +1,19 @@
+# Build outputs
+backend/target/
+frontend/node_modules/
+frontend/dist/
+.venv-e2e/
+e2e-selenium/artifacts/
+
+# Local environment and secrets
+.env
+.env.*
+**/.env
+**/.env.*
+
+# Logs
+*.log
+
+# IDE files
+.idea/
+*.iml
