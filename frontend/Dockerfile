@@ -6,10 +6,12 @@ COPY . .
 RUN npm run build
 
 FROM nginxinc/nginx-unprivileged:1.28-alpine
-COPY nginx/default.conf.template /etc/nginx/templates/default.conf.template
+RUN rm -f /etc/nginx/conf.d/*.conf /etc/nginx/templates/*.template
+COPY nginx/default.conf.template /etc/nginx/jaweb/default.conf.template
+COPY nginx/19-jaweb-config.sh /docker-entrypoint.d/19-jaweb-config.sh
 COPY --from=build /app/dist /usr/share/nginx/html
+RUN chmod 755 /docker-entrypoint.d/19-jaweb-config.sh
 ENV PORT=8080 \
     API_PROXY_URL=http://backend:8080 \
-    DNS_RESOLVER=127.0.0.11 \
-    NGINX_ENVSUBST_FILTER="^(PORT|API_PROXY_URL|DNS_RESOLVER)$"
+    DNS_RESOLVER=127.0.0.11
 EXPOSE 8080
