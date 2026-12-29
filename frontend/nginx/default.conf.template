@@ -10,11 +10,11 @@ server {
     }
 
     location /api/ {
-        resolver 8.8.8.8 valid=30s;
-        set $backend_url "https://jaweb-backend.salmongrass-ea5f1701.germanywestcentral.azurecontainerapps.io";
-        proxy_pass $backend_url$request_uri;
+        resolver 127.0.0.11 8.8.8.8 valid=30s;
+        set $backend_target "${BACKEND_URL}";
+        proxy_pass $backend_target$request_uri;
         proxy_ssl_server_name on;
-        proxy_set_header Host jaweb-backend.salmongrass-ea5f1701.germanywestcentral.azurecontainerapps.io;
+        proxy_set_header Host $proxy_host;
         proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto $scheme;
