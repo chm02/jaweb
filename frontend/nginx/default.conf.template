@@ -1,22 +1,27 @@
 server {
-    listen 80;
+    listen ${PORT};
     server_name _;
-
     root /usr/share/nginx/html;
     index index.html;
 
-    location / {
-        try_files $uri $uri/ /index.html;
-    }
+    resolver ${DNS_RESOLVER} valid=30s ipv6=off;
+    resolver_timeout 5s;
+    set $jaweb_api "${API_PROXY_URL}";
 
-    location /api/ {
-        resolver 127.0.0.11 8.8.8.8 valid=30s;
-        set $backend_target "${BACKEND_URL}";
-        proxy_pass $backend_target$request_uri;
+    location /api {
+        proxy_pass $jaweb_api;
+        proxy_http_version 1.1;
         proxy_ssl_server_name on;
         proxy_set_header Host $proxy_host;
         proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header Connection "";
+        proxy_buffering off;
+        proxy_read_timeout 1h;
+    }
+
+    location / {
+        try_files $uri $uri/ /index.html;
     }
 }
